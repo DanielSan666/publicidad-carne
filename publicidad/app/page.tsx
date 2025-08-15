@@ -2,11 +2,122 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { Phone, Star, Award, Truck, Shield } from "lucide-react"
+import { Phone, Star, Award, Truck, Shield, ShoppingCart } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import Swal from "sweetalert2";
+import { useState } from "react";
+import Cart from "@/components/Cart/Cart";
+import { Product } from '../components/Products/types';
+import Products from "@/components/Products/products";
+import Contact from "@/components/Contact/Contact";
+
+
+interface CartItem extends Product {
+  quantity: number
+}
+
+const products: Product[] = [
+  {
+    id: 1,
+    name: "Carne Seca Sabor Natural",
+    description: "100gr. El sabor auténtico de nuestra carne seca tradicional, sin aditivos.",
+    price: 150,
+    rating: 4.9,
+    image: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202025-05-29%20at%201.43.37%20PM-H3jrw5964Nl0gOfWbUBMLNNxdY2jLv.jpeg",
+    category: "Clásico",
+    buttonText: "Agregar al carrito",
+    buttonColor: "from-green-500 to-emerald-500",
+    gradient: "from-green-50 to-emerald-50",
+  },
+  {
+    id: 2,
+    name: "Carne Sabor Adobada",
+    description: "100gr. El delicioso sabor adobado con especias tradicionales mexicanas.",
+    price: 165,
+    rating: 4.8,
+    image: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202025-05-29%20at%201.43.37%20PM%20%281%29-4IjEUOE5T7RTCCA4SVaa1bWfUCOvhP.jpeg",
+    category: "Popular",
+    buttonText: "Agregar al carrito",
+    buttonColor: "from-red-500 to-rose-500",
+    gradient: "from-red-50 to-rose-50",
+  },
+  {
+    id: 3,
+    name: "Carne Seca Sabor Lemon Pepper",
+    description: "100gr. Nuestra nueva creación con un toque cítrico y pimienta negra.",
+    price: 175,
+    rating: 5.0,
+    image: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202025-05-29%20at%201.43.37%20PM-H3jrw5964Nl0gOfWbUBMLNNxdY2jLv.jpeg",
+    category: "Innovación",
+    buttonText: "Reservar Compra",
+    buttonColor: "from-amber-500 to-orange-500",
+    gradient: "from-amber-50 to-orange-50",
+  },
+]
+
 
 export default function Home() {
+  const [cart, setCart] = useState<CartItem[]>([])
+  const [isCartOpen, setIsCartOpen] = useState(false)
+
+  const addToCart = (product: Product) => {
+    setCart((prevCart) => {
+      const existingItem = prevCart.find((item) => item.id === product.id)
+      if (existingItem) {
+        return prevCart.map((item) => 
+          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
+        )
+      } else {
+        return [...prevCart, { ...product, quantity: 1 }]
+      }
+    })
+    
+    Swal.fire({
+      position: 'top-end',
+      icon: 'success',
+      title: 'Producto agregado',
+      showConfirmButton: false,
+      timer: 1000,
+      background: '#10b981',
+      color: 'white',
+      width: 300,
+    })
+  }
+
+  const removeFromCart = (productId: number) => {
+    setCart((prevCart) => prevCart.filter((item) => item.id !== productId))
+  }
+
+  const updateQuantity = (productId: number, newQuantity: number) => {
+    if (newQuantity === 0) {
+      removeFromCart(productId)
+    } else {
+      setCart((prevCart) => 
+        prevCart.map((item) => 
+          item.id === productId ? { ...item, quantity: newQuantity } : item
+        )
+      )
+    }
+  }
+
+  const getTotalItems = () => {
+    return cart.reduce((total, item) => total + item.quantity, 0)
+  }
+
+  const getTotalPrice = () => {
+    return cart.reduce((total, item) => total + item.price * item.quantity, 0)
+  }
+
+  const renderStars = (rating: number) => {
+    return Array(5).fill(0).map((_, i) => (
+      <Star
+        key={i}
+        className={`h-4 w-4 ${i < Math.floor(rating) ? "fill-yellow-400 text-yellow-400" : "text-gray-300"}`}
+      />
+    ))
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 via-white to-orange-50">
       {/* Header */}
@@ -34,12 +145,12 @@ export default function Home() {
               Contacto
             </Link>
           </nav>
-          <div className="flex gap-3">
+          <div className="flex gap-3 items-center">
             <Link
               href="https://www.facebook.com/share/1BM6FZ1iaN/"
               target="_blank"
               aria-label="Facebook"
-              className="group relative p-3 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 transition-all duration-300 hover:scale-110 hover:rotate-3 shadow-lg hover:shadow-xl"
+              className="group relative p-3 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 transition-all duration-300 hover:scale-110  shadow-lg hover:shadow-xl"
             >
               <svg className="h-5 w-5 transition-transform duration-300 group-hover:scale-110" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
@@ -57,6 +168,17 @@ export default function Home() {
               </svg>
               <div className="absolute inset-0 rounded-xl bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
             </Link>
+            
+            {/* Carrito de compras */}
+           <Cart
+              cart={cart}
+              isCartOpen={isCartOpen}
+              setIsCartOpen={setIsCartOpen}
+              removeFromCart={removeFromCart}
+              updateQuantity={updateQuantity}
+              getTotalItems={getTotalItems}
+              getTotalPrice={getTotalPrice}
+            />
           </div>
         </div>
       </header>
@@ -143,137 +265,8 @@ export default function Home() {
       </section>
 
       {/* Products */}
-      <section id="productos" className="py-20 bg-gradient-to-br from-gray-50 to-white">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent">
-              Nuestros Productos
-            </h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Descubre nuestra selección de carnes secas artesanales, cada una con su sabor único y característico
-            </p>
-          </div>
+      <Products products={products} addToCart={addToCart} />
 
-          <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {/* Producto 1 */}
-            <Card className="group border-0 shadow-xl hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-4 bg-white overflow-hidden">
-              <div className="relative overflow-hidden">
-                <div className="aspect-square relative">
-                  <Image
-                    src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202025-05-29%20at%201.43.37%20PM-H3jrw5964Nl0gOfWbUBMLNNxdY2jLv.jpeg"
-                    alt="Carne Seca Sabor Natural"
-                    fill
-                    className="object-cover group-hover:scale-110 transition-transform duration-500"
-                  />
-                </div>
-                <div className="absolute top-4 left-4 bg-green-500 text-white px-3 py-1 rounded-full text-sm font-medium">
-                  Clásico
-                </div>
-              </div>
-              <CardContent className="p-6">
-                <h3 className="text-2xl font-bold mb-3">Carne Seca Sabor Natural</h3>
-                <p className="text-gray-600 mb-4">
-                  100gr. El sabor auténtico de nuestra carne seca tradicional, sin aditivos.
-                </p>
-                <div className="flex items-center gap-2 mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                  ))}
-                  <span className="text-sm text-gray-500">(4.9)</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <div>
-                    <span className="text-3xl font-bold text-green-600">$150</span>
-                    <span className="text-gray-500 ml-1">MXN</span>
-                  </div>
-                  <Button className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white rounded-full px-6 shadow-lg hover:shadow-xl transition-all duration-300">
-                    Comprar Ahora
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Producto 2 */}
-            <Card className="group border-0 shadow-xl hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-4 bg-white overflow-hidden">
-              <div className="relative overflow-hidden">
-                <div className="aspect-square relative">
-                  <Image
-                    src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202025-05-29%20at%201.43.37%20PM%20%281%29-4IjEUOE5T7RTCCA4SVaa1bWfUCOvhP.jpeg"
-                    alt="Carne Sabor Adobada"
-                    fill
-                    className="object-cover group-hover:scale-110 transition-transform duration-500"
-                  />
-                </div>
-                <div className="absolute top-4 left-4 bg-red-500 text-white px-3 py-1 rounded-full text-sm font-medium">
-                  Popular
-                </div>
-              </div>
-              <CardContent className="p-6">
-                <h3 className="text-2xl font-bold mb-3 text-red-600">Carne Sabor Adobada</h3>
-                <p className="text-gray-600 mb-4">
-                  100gr. El delicioso sabor adobado con especias tradicionales mexicanas.
-                </p>
-                <div className="flex items-center gap-2 mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                  ))}
-                  <span className="text-sm text-gray-500">(4.8)</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <div>
-                    <span className="text-3xl font-bold text-red-600">$160</span>
-                    <span className="text-gray-500 ml-1">MXN</span>
-                  </div>
-                  <Button className="bg-gradient-to-r from-red-500 to-rose-500 hover:from-red-600 hover:to-rose-600 text-white rounded-full px-6 shadow-lg hover:shadow-xl transition-all duration-300">
-                    Comprar Ahora
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Producto 3 */}
-            <Card className="group border-0 shadow-xl hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-4 bg-gradient-to-br from-yellow-50 to-amber-50 overflow-hidden relative">
-              <div className="absolute -top-2 -right-2 bg-gradient-to-r from-yellow-400 to-amber-400 text-black font-bold py-2 px-6 rounded-full transform rotate-12 shadow-lg z-10">
-                ¡NUEVO!
-              </div>
-              <div className="relative overflow-hidden">
-                <div className="aspect-square relative">
-                  <Image
-                    src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202025-05-29%20at%201.43.37%20PM-H3jrw5964Nl0gOfWbUBMLNNxdY2jLv.jpeg"
-                    alt="Carne Seca Sabor Lemon Pepper"
-                    fill
-                    className="object-cover group-hover:scale-110 transition-transform duration-500"
-                  />
-                </div>
-                <div className="absolute top-4 left-4 bg-yellow-500 text-black px-3 py-1 rounded-full text-sm font-medium">
-                  Innovación
-                </div>
-              </div>
-              <CardContent className="p-6">
-                <h3 className="text-2xl font-bold mb-3 text-amber-600">Carne Seca Sabor Lemon Pepper</h3>
-                <p className="text-gray-600 mb-4">
-                  100gr. Nuestra nueva creación con un toque cítrico y pimienta negra.
-                </p>
-                <div className="flex items-center gap-2 mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                  ))}
-                  <span className="text-sm text-gray-500">(5.0)</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <div>
-                    <span className="text-3xl font-bold text-amber-600">$175</span>
-                    <span className="text-gray-500 ml-1">MXN</span>
-                  </div>
-                  <Button className="bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-600 hover:to-amber-600 text-black font-bold rounded-full px-6 shadow-lg hover:shadow-xl transition-all duration-300">
-                    Reservar Compra
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
 
       {/* About Us */}
       <section id="nosotros" className="py-20 bg-gradient-to-br from-amber-50 via-orange-50 to-red-50">
@@ -314,136 +307,8 @@ export default function Home() {
       </section>
 
       {/* Contact */}
-    <section id="contacto" className="py-20 bg-gradient-to-br from-gray-900 to-gray-800 text-white">
-  <div className="container mx-auto px-4">
-    <div className="text-center mb-12">
-      <h2 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
-        Contáctanos
-      </h2>
-      <p className="text-xl text-gray-300">¿Listo para probar el mejor jerky artesanal?</p>
-    </div>
+      <Contact />
 
-    <div className="max-w-md mx-auto">
-      <Card className="border-0 shadow-2xl bg-white/10 backdrop-blur-md">
-        <CardContent className="p-8">
-          <form 
-            className="space-y-6"
-            onSubmit={async (e) => {
-              e.preventDefault();
-              const form = e.target as HTMLFormElement;
-
-              const nombre = (form.elements.namedItem("nombre") as HTMLInputElement).value;
-              const correo = (form.elements.namedItem("correo") as HTMLInputElement).value;
-              const celular = (form.elements.namedItem("celular") as HTMLInputElement).value;
-
-              try {
-                const res = await fetch("http://localhost:5000/api/contacto", {
-                  method: "POST",
-                  headers: {
-                    "Content-Type": "application/json",
-                  },
-                  body: JSON.stringify({ nombre, correo, celular }),
-                });
-
-                const data = await res.json();
-
-                if (res.ok) {
-                  alert("✅ Mensaje enviado con éxito");
-                  form.reset();
-                } else {
-                  alert("❌ Error al enviar: " + data.message);
-                }
-              } catch (err) {
-                console.error(err);
-                alert("❌ Error de conexión");
-              }
-            }}
-          >
-            <div>
-              <label htmlFor="nombre" className="block mb-2 font-medium text-white">
-                Nombre
-              </label>
-              <input
-                type="text"
-                id="nombre"
-                name="nombre"
-                className="w-full p-4 border-0 rounded-xl bg-white/20 backdrop-blur-sm text-white placeholder-gray-300 focus:ring-2 focus:ring-amber-400 focus:outline-none transition-all duration-300"
-                placeholder="Tu nombre"
-                required
-              />
-            </div>
-            <div>
-              <label htmlFor="correo" className="block mb-2 font-medium text-white">
-                Correo
-              </label>
-              <input
-                type="email"
-                id="correo"
-                name="correo"
-                className="w-full p-4 border-0 rounded-xl bg-white/20 backdrop-blur-sm text-white placeholder-gray-300 focus:ring-2 focus:ring-amber-400 focus:outline-none transition-all duration-300"
-                placeholder="tucorreo@ejemplo.com"
-                required
-              />
-            </div>
-            <div>
-              <label htmlFor="celular" className="block mb-2 font-medium text-white">
-                Celular
-              </label>
-              <input
-                type="tel"
-                id="celular"
-                name="celular"
-                className="w-full p-4 border-0 rounded-xl bg-white/20 backdrop-blur-sm text-white placeholder-gray-300 focus:ring-2 focus:ring-amber-400 focus:outline-none transition-all duration-300"
-                placeholder="Tu número de teléfono"
-                required
-              />
-            </div>
-            <Button 
-              type="submit"
-              className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
-            >
-              Enviar Mensaje
-            </Button>
-          </form>
-
-          <div className="mt-8 text-center">
-            <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="bg-amber-500 p-2 rounded-full">
-                <Phone className="h-5 w-5 text-white" />
-              </div>
-              <span className="text-lg font-medium text-white">618 119 8356</span>
-            </div>
-          </div>
-
-          <div className="flex justify-center gap-4">
-            <Link
-              href="https://www.facebook.com/share/1BM6FZ1iaN/"
-              target="_blank"
-              aria-label="Facebook"
-              className="group relative p-4 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 transition-all duration-300 hover:scale-110 shadow-xl hover:shadow-2xl transform hover:rotate-3"
-            >
-              <svg className="h-6 w-6 text-white transition-transform duration-300 group-hover:scale-110" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-              </svg>
-              <div className="absolute inset-0 rounded-2xl bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-              <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-blue-400 to-blue-600 opacity-0 group-hover:opacity-20 blur transition-opacity duration-300"></div>
-            </Link>
-            <Link
-              href="https://www.instagram.com/carneseca.loscolorines?igsh=MWdxcTVxdDVhbHZrZQ=="
-              target="_blank"
-              aria-label="Instagram"
-              className="group relative p-4 rounded-2xl bg-gradient-to-br from-pink-500 via-purple-500 to-indigo-500 hover:from-pink-600 hover:via-purple-600 hover:to-indigo-600 transition-all duration-300 hover:scale-110 shadow-xl hover:shadow-2xl transform hover:-rotate-3"
-            >
-              <svg className="h-6 w-6 text-white transition-transform duration-300 group-hover:scale-110" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c"/>
-              </svg>
-            </Link>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
-  </div>
-</section>
 
       {/* Footer */}
       <footer className="bg-gray-900 text-white py-12">

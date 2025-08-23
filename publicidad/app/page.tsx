@@ -3,14 +3,14 @@
 import Image from "next/image"
 import Link from "next/link"
 import { Phone, Star, Award, Truck, Shield } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+import { Button } from "@/app/components/ui/button"
+import { Card, CardContent } from "@/app/components/ui/card"
 import Swal from "sweetalert2";
 import { useState } from "react";
-import Cart from "@/components/Cart/Cart";
-import { Product } from '../components/Products/types';
-import Products from "@/components/Products/products";
-import Contact from "@/components/Contact/Contact";
+import Cart from "@/app/components/Cart/Cart";
+import { Product } from './components/Products/types';
+import Products from "@/app/components/Products/products";
+import Contact from "@/app/components/Contact/Contact";
 
 
 interface CartItem extends Product {

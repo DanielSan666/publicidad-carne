@@ -1,9 +1,9 @@
 'use client';
 
-import { Product } from '../Products/types';
-import { Card, CardContent } from "@/components/ui/card";
+import { Product } from './types';
+import { Card, CardContent } from "@/app/components/ui/card";
 import Image from "next/image";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/app/components/ui/button";
 import { Star } from "lucide-react";
 import Swal from "sweetalert2";
 

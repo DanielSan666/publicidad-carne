@@ -1,6 +1,6 @@
 'use client';
 
-import { Product, CartItem } from '../Products/types';
+import { Product } from '../Products/types';
 import { Card, CardContent } from "@/components/ui/card";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";

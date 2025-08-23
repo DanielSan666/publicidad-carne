@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { Phone, Star, Award, Truck, Shield, ShoppingCart } from "lucide-react"
+import { Phone, Star, Award, Truck, Shield } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import Swal from "sweetalert2";
@@ -109,14 +109,6 @@ export default function Home() {
     return cart.reduce((total, item) => total + item.price * item.quantity, 0)
   }
 
-  const renderStars = (rating: number) => {
-    return Array(5).fill(0).map((_, i) => (
-      <Star
-        key={i}
-        className={`h-4 w-4 ${i < Math.floor(rating) ? "fill-yellow-400 text-yellow-400" : "text-gray-300"}`}
-      />
-    ))
-  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 via-white to-orange-50">
@@ -193,8 +185,9 @@ export default function Home() {
               Desde 2019 - Calidad Artesanal
             </div>
             <h2 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-amber-600 via-orange-600 to-red-600 bg-clip-text text-transparent leading-tight">
-              "Auténtico Sabor del Norte"
-            </h2>
+  “Auténtico Sabor del Norte”
+</h2>
+
             <p className="text-xl md:text-2xl text-gray-600 mb-8 max-w-2xl mx-auto">
               Jerky artesanal 100% de res, elaborado con técnicas ancestrales y sabores únicos de Durango
             </p>
